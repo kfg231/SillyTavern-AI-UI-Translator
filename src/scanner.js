@@ -10,12 +10,19 @@ const ROOTS = [
     '#floatingPrompt', '#cfgConfig', '#logprobsViewer',
 ].join(',');
 
+/**
+ * 会話が流れる場所。TauriTavern のエージェントとの会話は #chat の外に表示される。
+ * - #ttas_agent_run_timeline_mount: Agent モードの実行タイムライン (入力欄の上。サブエージェントの画面も含む)
+ * - .ttia-*: アプリ内アシスタントの会話と、会話の内容から付く題名
+ */
+export const CONVERSATIONS = '#chat, #ttas_agent_run_timeline_mount, .ttia-run, .ttia-heading, .ttia-session-title';
+
 /** 対象外: チャット本文、キャラクター、ワールドインフォ、ペルソナなどのユーザーデータ、コード */
 const EXCLUDED = [
     '.aiut-ignore', '[translate="no"]', '.template_element',
     'script', 'style', 'noscript', 'svg', 'pre', 'code', 'textarea', '[contenteditable]:not([contenteditable="false"])',
     // チャット
-    '#chat', '.mes', '.mes_text', '.mes_reasoning', '#select_chat_div', '#ChatHistoryCharName', '#toast-container',
+    CONVERSATIONS, '.mes', '.mes_text', '.mes_reasoning', '#select_chat_div', '#ChatHistoryCharName', '#toast-container',
     // キャラクター / グループ / タグ / ペルソナ
     '#rm_print_characters_block', '#HotSwapWrapper', '#rm_group_members', '#rm_group_add_members',
     '#rm_button_selected_ch', '.character_select', '.group_select', '.bogus_folder_select', '.avatar', '.avatar-container',
