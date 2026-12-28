@@ -1,6 +1,6 @@
 import { resolveMode } from './src/core.js';
 import { getStore } from './src/store.js';
-import { OBSERVED_ATTRIBUTES, applyUnits, collectUnits, resetRecords, setOfficialValues } from './src/scanner.js';
+import { CONVERSATIONS, OBSERVED_ATTRIBUTES, applyUnits, collectUnits, resetRecords, setOfficialValues } from './src/scanner.js';
 import { createUi } from './src/ui.js';
 
 let languages = [];
@@ -45,7 +45,7 @@ function onMutations(mutations) {
     for (const mutation of mutations) {
         const element = mutation.target.nodeType === Node.ELEMENT_NODE ? mutation.target : mutation.target.parentElement;
         // チャットの生成中は大量に変化するので、すぐに捨てる
-        if (!element || element.closest('#chat')) continue;
+        if (!element || element.closest(CONVERSATIONS)) continue;
         if (mutation.type === 'childList') mutation.addedNodes.forEach(node => pending.add(node));
         else pending.add(mutation.target);
     }
