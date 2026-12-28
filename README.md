@@ -1,7 +1,7 @@
 # AI UI翻訳 (AI UI Translator)
 
-SillyTavern / TauriTavern の画面に残る英語を、接続中の AI で翻訳して保存する拡張機能です。
-Translates the English left in the SillyTavern / TauriTavern UI using your connected AI, and keeps the results.
+SillyTavern / TauriTavern の画面に残る英語や中国語などの外国語を、接続中の AI で翻訳して保存する拡張機能です。
+Translates the English, Chinese and other foreign text left in the SillyTavern / TauriTavern UI using your connected AI, and keeps the results.
 
 ## インストール
 
@@ -23,6 +23,12 @@ https://github.com/kfg231/SillyTavern-AI-UI-Translator
 訳は `data/` 内のユーザー設定に保存され、次回からは AI を呼ばずに表示されます。
 訳の修正・削除は「訳の一覧」で行い、再読み込みで反映されます。
 
+## 翻訳元の言語
+
+英語のほか、中国語や韓国語なども候補になります (1つの文字列に混ざっていても構いません)。
+日本語への翻訳では、かなを含む文字は翻訳済みとみなします。漢字だけの文字は、公式辞書の訳と一致しなければ候補になり、
+AI が日本語だと判断したものは書き換えません (その判断も保存します)。
+
 ## 送らないもの
 
 チャット本文、キャラクター、ワールドインフォ、ペルソナ、プリセット名、入力欄の中身、コードは対象外です。
@@ -36,6 +42,8 @@ https://github.com/kfg231/SillyTavern-AI-UI-Translator
 - `<b>` などで区切られた文章は、区切りごとに訳されます。
 
 ## 仕様書から変えた点
+
+- 翻訳元を英語に限らず、中国語などにも広げました。
 
 - 公式辞書の形式で反映するときに `applyLocale()` は呼びません。画面全体が書き戻され、本体が後から変えた表示が戻る恐れがあるためです。対象の要素を直接書き換え、後から開く画面のために `addLocaleData()` を呼びます。
 - ID、ファイル名、URL のような空白のない文字 (`us-east1`, `joy.png` など) は候補にしません。

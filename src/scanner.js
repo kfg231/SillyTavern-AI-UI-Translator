@@ -35,6 +35,10 @@ export const OBSERVED_ATTRIBUTES = [...ATTRIBUTES, 'data-i18n'];
 const TEXT = '#text';
 const MAX_LENGTH = 2000;
 
+/** 翻訳先の公式辞書の訳 */
+let officialValues = new Set();
+export const setOfficialValues = values => { officialValues = new Set(values.map(normalize)); };
+
 /** 書き換えた場所の原文。node → Map(属性名|#text → {original, applied}) */
 let records = new WeakMap();
 export const resetRecords = () => { records = new WeakMap(); };
@@ -52,6 +56,7 @@ export function isExcluded(element) {
 // ---- ユーザーの名前を含む文字は送らない ----
 
 const COMMON_NAMES = new Set(['user', 'assistant', 'system', 'none', 'default', 'new', 'chat', 'api']);
+const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
 const escapeRegex = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 export function createNameFilter() {
@@ -71,9 +76,12 @@ export function createNameFilter() {
         if (DATA_SELECT.test(`${select?.id} ${select?.name} ${select?.className}`)) exact.add(normalize(option.textContent).toLowerCase());
     }
     for (const common of COMMON_NAMES) exact.delete(common);
-    const partial = [...new Set(names)].filter(x => x.length >= 3 && !COMMON_NAMES.has(x.toLowerCase())).map(escapeRegex);
-    const regex = partial.length ? new RegExp(`(?<![\\p{L}\\p{N}])(?:${partial.join('|')})(?![\\p{L}\\p{N}])`, 'u') : null;
-    return text => exact.has(text.toLowerCase()) || Boolean(regex?.test(text));
+    const partial = [...new Set(names)].filter(x => !COMMON_NAMES.has(x.toLowerCase()));
+    // 漢字などの名前は前後に空白がないので、単語の区切りを見ない
+    const unspaced = partial.filter(x => x.length >= 2 && UNSPACED.test(x));
+    const spaced = partial.filter(x => x.length >= 3 && !UNSPACED.test(x)).map(escapeRegex);
+    const regex = spaced.length ? new RegExp(`(?<![\\p{Script=Latin}\\p{N}])(?:${spaced.join('|')})(?![\\p{Script=Latin}\\p{N}])`, 'u') : null;
+    return text => exact.has(text.toLowerCase()) || unspaced.some(x => text.includes(x)) || Boolean(regex?.test(text));
 }
 
 // ---- 収集 ----
@@ -177,7 +185,7 @@ export function createEvaluator(mode) {
                 }
             }
         }
-        const result = judge({ text: original, key, entries, target: mode.target });
+        const result = judge({ text: original, key, entries, target: mode.target, officialValues });
         if (result.status === 'candidate' && isUserName(original)) return { status: 'skip' };
         return result;
     };

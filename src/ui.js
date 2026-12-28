@@ -248,6 +248,7 @@ export function createUi(app) {
     const targetChanged = () => {
         custom.hidden = target.value !== 'custom';
         setOption('target', target.value);
+        app.loadDictionary();
         const mismatch = app.mode().mode === 'mismatch';
         report(mismatch ? tr('mismatch') : tr('reloadNeeded'), { reload: !mismatch });
     };

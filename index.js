@@ -1,6 +1,6 @@
 import { resolveMode } from './src/core.js';
 import { getStore } from './src/store.js';
-import { OBSERVED_ATTRIBUTES, applyUnits, collectUnits, resetRecords } from './src/scanner.js';
+import { OBSERVED_ATTRIBUTES, applyUnits, collectUnits, resetRecords, setOfficialValues } from './src/scanner.js';
 import { createUi } from './src/ui.js';
 
 let languages = [];
@@ -70,6 +70,18 @@ function stop() {
     pending = new Set();
 }
 
+async function loadDictionary() {
+    const { target } = mode();
+    const known = languages.find(x => x.lang.toLowerCase() === target);
+    let dictionary = {};
+    try {
+        if (known) dictionary = await fetch(`/locales/${known.lang}.json`).then(response => response.ok ? response.json() : {});
+    } catch (error) {
+        console.warn('[AI UI Translator] could not load the official dictionary', error);
+    }
+    setOfficialValues(Object.values(dictionary));
+}
+
 async function init() {
     try {
         languages = await fetch('/locales/lang.json').then(response => response.json());
@@ -77,7 +89,8 @@ async function init() {
         console.error('[AI UI Translator] could not load lang.json', error);
     }
     resetRecords();
-    createUi({ languages, mode, languageName, start, stop, applyAll: () => apply([document.body]) });
+    await loadDictionary();
+    createUi({ languages, loadDictionary, mode, languageName, start, stop, applyAll: () => apply([document.body]) });
     if (getStore().options.enabled) start();
 }
 

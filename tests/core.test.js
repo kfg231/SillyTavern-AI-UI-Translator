@@ -19,12 +19,18 @@ test('judge の順序', () => {
     const judge = (text, target = 'ja-jp', key = 'Key') => core.judge({ text, key, entries, target }).status;
     assert.equal(judge('Old text'), 'saved');
     assert.equal(judge('New text'), 'candidate'); // 原文が変わった
-    assert.equal(judge('設定 API'), 'translated');
+    assert.equal(judge('APIの設定'), 'translated');
     assert.equal(judge('12 %'), 'skip');
     assert.equal(judge('x'), 'skip');
     for (const id of ['us-east1', 'max_completion_tokens', 'joy.png', 'org/model', 'https://example.com']) assert.equal(judge(id), 'skip', id);
     for (const word of ['Top-K', 'Auto-connect', 'Notifications:', 'Z.AI']) assert.equal(judge(word), 'candidate', word);
     assert.equal(judge('설정', 'ko-kr'), 'translated');
+    // 中国語などが混ざっていても候補にする
+    for (const text of ['设置', '删', 'API 设置', '开/关', '설정', 'Настройки']) assert.equal(judge(text), 'candidate', text);
+    assert.equal(judge('设置', 'en-us'), 'candidate');
+    assert.equal(judge('打开设置', 'zh-cn'), 'candidate'); // 中国語かどうかは AI が判断する
+    assert.equal(core.judge({ text: '接続', key: null, entries, target: 'ja-jp', officialValues: new Set(['接続']) }).status, 'translated');
+    assert.equal(judge('τ'), 'skip');
     assert.equal(judge('Настройки', 'ru-ru'), 'translated');
     assert.equal(judge('Paramètres', 'fr-fr'), 'candidate');
 });
