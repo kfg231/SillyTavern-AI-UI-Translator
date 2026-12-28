@@ -6,6 +6,7 @@ const DEFAULT_OPTIONS = {
     customCode: '',
     customName: '',
     batchSize: 40,
+    concurrency: 1,
     profileId: '',
     maxTokens: 4096,
     translateSameAsKey: false,

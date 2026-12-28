@@ -12,6 +12,7 @@ const STRINGS = {
     model: ['翻訳に使う AI', 'AI used for translation'],
     modelCurrent: ['接続中の AI', 'Currently connected AI'],
     batchSize: ['1回に送る件数', 'Items per request'],
+    concurrency: ['同時に送る数 (接続プロファイル使用時のみ)', 'Parallel requests (connection profile only)'],
     maxTokens: ['最大応答トークン数', 'Max response tokens'],
     sameAsKey: ['公式辞書で英語のままの項目も訳す', 'Also translate items the official dictionary keeps in English'],
     find: ['未翻訳を探す', 'Find untranslated'],

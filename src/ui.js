@@ -265,7 +265,9 @@ export function createUi(app) {
     const custom = h('div', { className: 'aiut-custom' }, textInput('customCode', tr('customCode')), textInput('customName', tr('customName')));
     custom.hidden = options.target !== 'custom';
 
-    const profile = h('select', { className: 'text_pole aiut-profile', onchange: () => setOption('profileId', profile.value) });
+    let concurrency = null;
+    const updateConcurrency = () => { if (concurrency) concurrency.disabled = !options.profileId; };
+    const profile = h('select', { className: 'text_pole aiut-profile', onchange: () => { setOption('profileId', profile.value); updateConcurrency(); } });
     const fillProfiles = () => {
         let profiles = [];
         try {
@@ -275,6 +277,7 @@ export function createUi(app) {
         // 消されたプロファイルを指していたら、接続中の AI に戻す
         if (options.profileId && !profiles.some(x => x.id === options.profileId)) setOption('profileId', '');
         profile.value = options.profileId;
+        updateConcurrency();
     };
     fillProfiles();
     profile.addEventListener('focus', fillProfiles);
@@ -290,6 +293,9 @@ export function createUi(app) {
         return input;
     };
 
+    concurrency = numberInput('concurrency', 1, 10);
+    updateConcurrency();
+
     const sameAsKey = h('input', { type: 'checkbox', checked: options.translateSameAsKey, onchange: () => setOption('translateSameAsKey', sameAsKey.checked) });
 
     const panel = h('div', { id: 'ai_ui_translator_settings', className: 'aiut-ignore' },
@@ -301,6 +307,7 @@ export function createUi(app) {
                 field(tr('target'), target), custom,
                 field(tr('model'), profile),
                 field(tr('batchSize'), numberInput('batchSize', 1, 200)),
+                field(tr('concurrency'), concurrency),
                 field(tr('maxTokens'), numberInput('maxTokens', 256, 64000)),
                 h('label', { className: 'checkbox_label' }, sameAsKey, h('span', {}, tr('sameAsKey'))),
                 h('div', { className: 'aiut-actions' },
