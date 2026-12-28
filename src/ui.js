@@ -139,7 +139,7 @@ export function createUi(app) {
             const badge = h('small', {}, entry.manual ? tr('manual') : '');
             const retranslate = button(tr('retranslate'), async () => {
                 retranslate.disabled = true;
-                const summary = await run([{ id, key: null, original: entry.original, type: 'label' }]);
+                const summary = await run([{ id, key: null, original: entry.original, type: 'label', context: entry.context }]);
                 retranslate.disabled = false;
                 if (summary?.saved) {
                     input.value = entries[id].text ?? '';
@@ -254,6 +254,7 @@ export function createUi(app) {
     };
     const target = h('select', { className: 'text_pole aiut-target', onchange: targetChanged },
         h('option', { value: 'auto' }, tr('targetAuto')),
+        h('option', { value: 'en' }, 'English'),
         ...app.languages.map(x => h('option', { value: x.lang }, x.display)),
         h('option', { value: 'custom' }, tr('targetCustom')));
     target.value = options.target;

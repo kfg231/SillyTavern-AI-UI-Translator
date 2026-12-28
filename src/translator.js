@@ -48,7 +48,7 @@ export async function translateCandidates(candidates, { mode, languageName, sign
                 for (const { item, text } of results) {
                     const id = item.id ?? entryId(entries, item.key, item.original);
                     if (Object.hasOwn(entries, id) && entries[id].manual && entries[id].original === item.original) continue;
-                    setEntry(mode.target, id, item.original, text);
+                    setEntry(mode.target, id, item.original, text, item.context);
                     summary.saved++;
                 }
                 if (results.length) save();

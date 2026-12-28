@@ -8,7 +8,7 @@ const STRINGS = {
     targetCustom: ['その他 (自由入力)', 'Other (custom)'],
     customCode: ['言語コード (例: vi-vn)', 'Language code (e.g. vi-vn)'],
     customName: ['言語名 (例: Vietnamese)', 'Language name (e.g. Vietnamese)'],
-    mismatch: ['翻訳先が UI 言語と違うため翻訳できません。SillyTavern の UI 言語を英語 (en) にしてください。', 'The target differs from the UI language. Set the SillyTavern UI language to English (en).'],
+    mismatch: ['翻訳先が UI 言語と違うため翻訳できません。SillyTavern の UI 言語を英語 (en) にしてください。(英語への翻訳も UI が英語のときに使えます)', 'The target differs from the UI language. Set the SillyTavern UI language to English (en).'],
     model: ['翻訳に使う AI', 'AI used for translation'],
     modelCurrent: ['接続中の AI', 'Currently connected AI'],
     batchSize: ['1回に送る件数', 'Items per request'],

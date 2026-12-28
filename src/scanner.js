@@ -1,6 +1,6 @@
 // 画面から翻訳できる文字を集め、訳を書き込みます。
 
-import { judge, normalize, parseI18nAttr, hasForeignKanji, hasTargetScript, DEFAULT_TERMS } from './core.js';
+import { judge, normalize, parseI18nAttr, DEFAULT_TERMS } from './core.js';
 import { getStore, getEntries } from './store.js';
 
 /** 調べる場所: 拡張機能の設定欄、設定パネル、ポップアップ */
@@ -170,7 +170,7 @@ export function createEvaluator(mode) {
     const excludedTerms = new Set([...DEFAULT_TERMS, ...store.excluded.terms].map(x => x.toLowerCase()));
     const isUserName = createNameFilter();
 
-    return (unit, nearChinese = false) => {
+    return unit => {
         const { original, key, dictionaryKeys } = unit;
         if (excludedTerms.has(original.toLowerCase()) || excludedIds.has(key) || excludedIds.has(original)) {
             return { status: 'skip' };
@@ -185,7 +185,7 @@ export function createEvaluator(mode) {
                 }
             }
         }
-        const result = judge({ text: original, key, entries, target: mode.target, officialValues, nearChinese });
+        const result = judge({ text: original, key, entries, target: mode.target, officialValues });
         if (result.status === 'candidate' && isUserName(original)) return { status: 'skip' };
         return result;
     };
@@ -265,12 +265,40 @@ function placeOf(element) {
     return element.closest('.drawer-content')?.id ?? '';
 }
 
-/** 同じ欄かどうかを調べる単位 (拡張機能ごとの欄やポップアップ) */
-const sectionOf = element => element.closest('.inline-drawer, dialog, #dialogue_popup');
+// ---- 文脈 ----
+
+const INLINE = 'a, abbr, b, br, code, em, i, kbd, mark, q, s, small, span, strong, sub, sup, u, var';
+const MAX_CONTEXT = 600;
+
+const textNodesOf = element => {
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) if (node.nodeValue.trim()) nodes.push(node);
+    return nodes;
+};
+
+/** 太字やリンクで分かれた文の一部なら、文全体を返す */
+function contextOf(unit, isUserName) {
+    if (unit.attr !== TEXT) return undefined;
+    let element = unit.element;
+    while (element.matches(INLINE) && element.parentElement && [...element.parentElement.childNodes].some(hasText)) {
+        element = element.parentElement;
+    }
+    // 直接の文字がなく要素が並んでいるだけの場所や、ブロックを含む場所は文とみなさない
+    if (![...element.childNodes].some(hasText) || [...element.children].some(x => !x.matches(INLINE))) return undefined;
+    const nodes = textNodesOf(element);
+    if (nodes.length < 2) return undefined;
+    // 対象外の部分は伏せ、訳した部分は原文に戻す
+    const context = normalize(nodes.map(node => isExcluded(node.parentElement)
+        ? ' … '
+        : records.get(node)?.get(TEXT)?.original ?? node.nodeValue).join(''));
+    return context.length <= MAX_CONTEXT && !isUserName(context) ? context : undefined;
+}
 
 export function findCandidates(mode) {
     const units = collectUnits(document.body);
     const evaluate = createEvaluator(mode);
+    const isUserName = createNameFilter();
     const candidates = new Map();
     const keyOriginals = new Map();
     for (const unit of units) {
@@ -279,17 +307,16 @@ export function findCandidates(mode) {
             keyOriginals.get(unit.key).add(unit.original);
         }
     }
-    const chineseSections = new Set(units
-        .filter(x => hasForeignKanji(x.original) && !hasTargetScript(x.original, mode.target))
-        .map(x => sectionOf(x.element))
-        .filter(Boolean));
     for (const unit of units) {
-        if (evaluate(unit, chineseSections.has(sectionOf(unit.element))).status !== 'candidate') continue;
+        if (evaluate(unit).status !== 'candidate') continue;
         const ambiguous = unit.key && keyOriginals.get(unit.key).size > 1;
         const key = ambiguous ? null : unit.key;
         const mapKey = JSON.stringify([key, unit.original]);
         if (!candidates.has(mapKey)) {
-            candidates.set(mapKey, { key, original: unit.original, type: unitType(unit), place: placeOf(unit.element) });
+            candidates.set(mapKey, {
+                key, original: unit.original, type: unitType(unit), place: placeOf(unit.element),
+                context: contextOf(unit, isUserName),
+            });
         }
     }
     return [...candidates.values()];

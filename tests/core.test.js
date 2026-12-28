@@ -12,6 +12,7 @@ test('resolveMode', () => {
     assert.equal(pick('en', 'vi-vn').mode, 'rewrite');
     assert.equal(pick('ja-jp', 'fr-fr').mode, 'mismatch');
     assert.equal(pick('ja-jp', 'en').mode, 'mismatch');
+    assert.equal(pick('en', 'en').mode, 'rewrite');
 });
 
 test('judge の順序', () => {
@@ -27,9 +28,9 @@ test('judge の順序', () => {
     assert.equal(judge('설정', 'ko-kr'), 'translated');
     // 中国語などが混ざっていても候補にする
     for (const text of ['设置', '删', 'API 设置', '开/关', '预设', '설정', 'Настройки']) assert.equal(judge(text), 'candidate', text);
-    for (const text of ['連携中', '詳細', '接続', '佐々木', 'API 連携']) assert.equal(judge(text), 'translated', text);
-    assert.equal(core.judge({ text: '文件', key: null, entries, target: 'ja-jp', nearChinese: true }).status, 'candidate');
-    assert.equal(judge('设置', 'en-us'), 'candidate');
+    for (const text of ['文件', '詳細', '連携中']) assert.equal(judge(text), 'candidate', text);
+    for (const text of ['设置', 'API 设置', '設定を開く']) assert.equal(judge(text, 'en'), 'candidate', text);
+    for (const text of ['Settings', 'Paramètres', 'Top-K τ']) assert.equal(judge(text, 'en'), 'translated', text);
     assert.equal(judge('打开设置', 'zh-cn'), 'candidate'); // 中国語かどうかは AI が判断する
     assert.equal(core.judge({ text: '接続', key: null, entries, target: 'ja-jp', officialValues: new Set(['接続']) }).status, 'translated');
     assert.equal(judge('τ'), 'skip');
@@ -95,4 +96,10 @@ test('mergeImport', () => {
     assert.equal(store.entries['ja-jp'].C, undefined);
     assert.deepEqual(store.excluded.terms, ['Foo']);
     assert.throws(() => core.mergeImport(store, { entries: {} }));
+});
+
+test('文脈は伏せた形で添える', () => {
+    const { system, user } = core.buildPrompt([{ original: 'here', type: 'label', context: 'Click here, {{user}}' }], { languageName: 'Japanese', target: 'ja-jp', terms: [] });
+    assert.equal(JSON.parse(user)[0].context, 'Click here, …');
+    assert.match(system, /詳細/);
 });

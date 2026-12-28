@@ -30,7 +30,7 @@ export function getEntries(lang) {
     return getStore().entries[lang] ??= {};
 }
 
-export function setEntry(lang, id, original, text, manual = false) {
+export function setEntry(lang, id, original, text, context) {
     if (id === '__proto__') return;
-    getEntries(lang)[id] = { original, text, manual, updatedAt: Date.now() };
+    getEntries(lang)[id] = { original, text, manual: false, updatedAt: Date.now(), ...(context && { context }) };
 }
