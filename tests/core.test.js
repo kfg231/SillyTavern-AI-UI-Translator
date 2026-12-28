@@ -68,6 +68,7 @@ test('buildPrompt はマクロを含めない', () => {
     const { system, user } = core.buildPrompt(items, { languageName: 'Japanese', target: 'ja-jp', terms: ['API', 'Save'] });
     assert.doesNotMatch(system + user, /\{\{|\$\{/);
     assert.match(system, /Never translate these terms: Save/);
+    assert.match(system, /commands \(such as \/help\)/);
 });
 
 test('parseResponse', () => {

@@ -158,6 +158,7 @@ export function buildPrompt(items, { languageName, target, terms }) {
         'Use short, natural wording as found in software menus, buttons and settings.',
         'Keep every token such as ⟦0⟧ exactly as written. Do not add HTML or markdown.',
         'Keep product names, model names and API names in English.',
+        'Keep anything that only makes sense in its original form exactly as written, even inside a sentence: commands (such as /help), parameter and setting identifiers, file names, paths, URLs, code, and example values that the user has to type. Translate the explanatory text around them.',
         usedTerms.length ? `Never translate these terms: ${usedTerms.join(', ')}` : '',
         `If a string is already natural ${languageName}, or must not be translated at all, use null.`,
         primaryLang(target) === 'ja' ? [
