@@ -29,6 +29,29 @@ const SCRIPTS = {
     hy: /\p{Script=Armenian}/u,
 };
 
+/** 日本語で使う漢字 (JIS 第1・第2水準)。表を持たずに、文字コード Shift_JIS の該当範囲から作る */
+const JAPANESE_KANJI = (() => {
+    const set = new Set(['々', '〇']);
+    try {
+        const decoder = new TextDecoder('shift_jis');
+        for (let code = 0x889f; code <= 0xeaa4; code++) {
+            const low = code & 0xff;
+            if (low < 0x40 || low > 0xfc || (code > 0x9ffc && code < 0xe040)) continue;
+            const char = decoder.decode(new Uint8Array([code >> 8, low]));
+            if (/^\p{Script=Han}$/u.test(char)) set.add(char);
+        }
+    } catch {
+        console.warn('[AI UI Translator] Shift_JIS is not supported');
+    }
+    return set;
+})();
+
+const hanChars = text => text.match(/\p{Script=Han}/gu) ?? [];
+/** 簡体字など、日本語では使わない漢字を含むか */
+export const hasForeignKanji = text => JAPANESE_KANJI.size > 2 && hanChars(text).some(x => !JAPANESE_KANJI.has(x));
+/** 漢字がすべて日本語の漢字か (漢字がなければ false) */
+export const isJapaneseKanji = text => JAPANESE_KANJI.size > 2 && hanChars(text).length > 0 && !hasForeignKanji(text);
+
 export const primaryLang = code => String(code || '').toLowerCase().split(/[-_]/)[0];
 export const hasTargetScript = (text, lang) => SCRIPTS[primaryLang(lang)]?.test(text) ?? false;
 /** 翻訳元になりうる言葉があるか。漢字・かな・ハングルは 1 文字でも、ほかの文字は 2 文字以上続けば言葉とみなす */
@@ -74,12 +97,14 @@ export function findEntry(entries, key, original) {
 /**
  * 仕様書の「未翻訳の判定方法」の 3〜6 (1 の対象外と 2 の公式辞書は呼び出し側)。
  */
-export function judge({ text, key, entries, target, officialValues }) {
+export function judge({ text, key, entries, target, officialValues, nearChinese = false }) {
     const found = findEntry(entries, key, text);
     if (found) return { status: 'saved', ...found };
     if (hasTargetScript(text, target)) return { status: 'translated' };
     // 公式訳と同じ文字は翻訳済み (漢字だけの日本語を AI に送らないため)
     if (/\p{Script=Han}/u.test(text) && officialValues?.has(text)) return { status: 'translated' };
+    // 「連携中」「詳細」などは日本語とみなす。ただし中国語の欄にある「文件」などは候補に残す
+    if (primaryLang(target) === 'ja' && !nearChinese && isJapaneseKanji(text)) return { status: 'translated' };
     if (!hasWord(text) || isIdentifier(text)) return { status: 'skip' };
     return { status: 'candidate' };
 }

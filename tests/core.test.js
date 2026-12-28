@@ -26,7 +26,9 @@ test('judge の順序', () => {
     for (const word of ['Top-K', 'Auto-connect', 'Notifications:', 'Z.AI']) assert.equal(judge(word), 'candidate', word);
     assert.equal(judge('설정', 'ko-kr'), 'translated');
     // 中国語などが混ざっていても候補にする
-    for (const text of ['设置', '删', 'API 设置', '开/关', '설정', 'Настройки']) assert.equal(judge(text), 'candidate', text);
+    for (const text of ['设置', '删', 'API 设置', '开/关', '预设', '설정', 'Настройки']) assert.equal(judge(text), 'candidate', text);
+    for (const text of ['連携中', '詳細', '接続', '佐々木', 'API 連携']) assert.equal(judge(text), 'translated', text);
+    assert.equal(core.judge({ text: '文件', key: null, entries, target: 'ja-jp', nearChinese: true }).status, 'candidate');
     assert.equal(judge('设置', 'en-us'), 'candidate');
     assert.equal(judge('打开设置', 'zh-cn'), 'candidate'); // 中国語かどうかは AI が判断する
     assert.equal(core.judge({ text: '接続', key: null, entries, target: 'ja-jp', officialValues: new Set(['接続']) }).status, 'translated');

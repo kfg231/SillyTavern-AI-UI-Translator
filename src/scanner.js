@@ -1,6 +1,6 @@
 // 画面から翻訳できる文字を集め、訳を書き込みます。
 
-import { judge, normalize, parseI18nAttr, DEFAULT_TERMS } from './core.js';
+import { judge, normalize, parseI18nAttr, hasForeignKanji, hasTargetScript, DEFAULT_TERMS } from './core.js';
 import { getStore, getEntries } from './store.js';
 
 /** 調べる場所: 拡張機能の設定欄、設定パネル、ポップアップ */
@@ -170,7 +170,7 @@ export function createEvaluator(mode) {
     const excludedTerms = new Set([...DEFAULT_TERMS, ...store.excluded.terms].map(x => x.toLowerCase()));
     const isUserName = createNameFilter();
 
-    return unit => {
+    return (unit, nearChinese = false) => {
         const { original, key, dictionaryKeys } = unit;
         if (excludedTerms.has(original.toLowerCase()) || excludedIds.has(key) || excludedIds.has(original)) {
             return { status: 'skip' };
@@ -185,7 +185,7 @@ export function createEvaluator(mode) {
                 }
             }
         }
-        const result = judge({ text: original, key, entries, target: mode.target, officialValues });
+        const result = judge({ text: original, key, entries, target: mode.target, officialValues, nearChinese });
         if (result.status === 'candidate' && isUserName(original)) return { status: 'skip' };
         return result;
     };
@@ -265,6 +265,9 @@ function placeOf(element) {
     return element.closest('.drawer-content')?.id ?? '';
 }
 
+/** 同じ欄かどうかを調べる単位 (拡張機能ごとの欄やポップアップ) */
+const sectionOf = element => element.closest('.inline-drawer, dialog, #dialogue_popup');
+
 export function findCandidates(mode) {
     const units = collectUnits(document.body);
     const evaluate = createEvaluator(mode);
@@ -276,8 +279,12 @@ export function findCandidates(mode) {
             keyOriginals.get(unit.key).add(unit.original);
         }
     }
+    const chineseSections = new Set(units
+        .filter(x => hasForeignKanji(x.original) && !hasTargetScript(x.original, mode.target))
+        .map(x => sectionOf(x.element))
+        .filter(Boolean));
     for (const unit of units) {
-        if (evaluate(unit).status !== 'candidate') continue;
+        if (evaluate(unit, chineseSections.has(sectionOf(unit.element))).status !== 'candidate') continue;
         const ambiguous = unit.key && keyOriginals.get(unit.key).size > 1;
         const key = ambiguous ? null : unit.key;
         const mapKey = JSON.stringify([key, unit.original]);
