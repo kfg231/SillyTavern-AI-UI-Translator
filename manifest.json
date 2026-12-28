@@ -1,0 +1,12 @@
+{
+    "display_name": "AI UI翻訳 (AI UI Translator)",
+    "loading_order": 1000,
+    "requires": [],
+    "optional": [],
+    "js": "index.js",
+    "css": "style.css",
+    "author": "tom",
+    "version": "1.0.0",
+    "homePage": "https://github.com/kfg231/SillyTavern-AI-UI-Translator",
+    "auto_update": false
+}

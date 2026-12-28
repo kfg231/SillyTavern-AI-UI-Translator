@@ -1,0 +1,58 @@
+// この拡張機能自身の画面の文字。翻訳先の設定ではなく UI 言語に従います。
+
+const STRINGS = {
+    title: ['AI UI翻訳', 'AI UI Translator'],
+    enabled: ['有効', 'Enabled'],
+    target: ['翻訳先の言語', 'Target language'],
+    targetAuto: ['自動 (UI言語。英語UIなら日本語)', 'Auto (UI language; Japanese if the UI is English)'],
+    targetCustom: ['その他 (自由入力)', 'Other (custom)'],
+    customCode: ['言語コード (例: vi-vn)', 'Language code (e.g. vi-vn)'],
+    customName: ['言語名 (例: Vietnamese)', 'Language name (e.g. Vietnamese)'],
+    mismatch: ['翻訳先が UI 言語と違うため翻訳できません。SillyTavern の UI 言語を英語 (en) にしてください。', 'The target differs from the UI language. Set the SillyTavern UI language to English (en).'],
+    model: ['翻訳に使う AI', 'AI used for translation'],
+    modelCurrent: ['接続中の AI', 'Currently connected AI'],
+    batchSize: ['1回に送る件数', 'Items per request'],
+    maxTokens: ['最大応答トークン数', 'Max response tokens'],
+    sameAsKey: ['公式辞書で英語のままの項目も訳す', 'Also translate items the official dictionary keeps in English'],
+    find: ['未翻訳を探す', 'Find untranslated'],
+    list: ['訳の一覧', 'Translations'],
+    terms: ['除外語', 'Excluded terms'],
+    export: ['書き出し', 'Export'],
+    import: ['読み込み', 'Import'],
+    cancel: ['中止', 'Cancel'],
+    close: ['閉じる', 'Close'],
+    reload: ['再読み込み', 'Reload'],
+    reloadNeeded: ['再読み込みすると画面に反映されます。', 'Reload the page to apply.'],
+    candidates: ['未翻訳の候補: {n}件', 'Untranslated candidates: {n}'],
+    candidatesNote: ['チェックした文字だけを AI に送ります。名前などが混じっていたら、チェックを外すか「除外」してください。閉じている画面の文字は、開いてから探してください。', 'Only checked strings are sent to the AI. Uncheck or exclude anything personal. Open a screen before searching to include its text.'],
+    selectAll: ['すべて選択 / 解除', 'Select / clear all'],
+    translate: ['翻訳する ({n}件)', 'Translate ({n})'],
+    exclude: ['除外', 'Exclude'],
+    progress: ['翻訳中… {done} / {total}', 'Translating… {done} / {total}'],
+    finished: ['{saved}件を保存しました。', 'Saved {saved} items.'],
+    rejected: ['{n}件は応答に問題があり保存しませんでした。', '{n} items were not saved because of a bad response.'],
+    aborted: ['中止しました。', 'Cancelled.'],
+    failed: ['翻訳に失敗しました: {message}', 'Translation failed: {message}'],
+    badResponse: ['AI の応答を読み取れません。モデルや最大応答トークン数を確認してください。', 'Could not read the AI response. Check the model and max response tokens.'],
+    search: ['検索', 'Search'],
+    manual: ['手動', 'manual'],
+    keptEnglish: ['(訳さない)', '(not translated)'],
+    delete: ['削除', 'Delete'],
+    retranslate: ['再翻訳', 'Retranslate'],
+    more: ['さらに表示', 'Show more'],
+    empty: ['まだ何もありません。', 'Nothing here yet.'],
+    termsNote: ['英語のまま残す語を 1 行に 1 つ入力してください。', 'One term per line. These stay in English.'],
+    excludedItems: ['除外した項目', 'Excluded items'],
+    restore: ['戻す', 'Restore'],
+    save: ['保存', 'Save'],
+    saved: ['保存しました。', 'Saved.'],
+    imported: ['{n}件を読み込みました。', 'Imported {n} items.'],
+    importFailed: ['このファイルは読み込めません。', 'This file cannot be imported.'],
+    invalid: ['置換文字列 ({{user}} など) や HTML タグが原文と一致しません。', 'Placeholders or HTML tags do not match the original.'],
+};
+
+export function tr(name, values = {}) {
+    const japanese = SillyTavern.getContext().getCurrentLocale().toLowerCase().startsWith('ja');
+    const text = STRINGS[name]?.[japanese ? 0 : 1] ?? name;
+    return text.replace(/\{(\w+)\}/g, (match, key) => Object.hasOwn(values, key) ? values[key] : match);
+}

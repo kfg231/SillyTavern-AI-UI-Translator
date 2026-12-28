@@ -1,0 +1,66 @@
+#ai_ui_translator_settings .aiut-field {
+    display: flex;
+    flex-direction: column;
+    margin: 4px 0;
+}
+
+#ai_ui_translator_settings .aiut-custom {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+#ai_ui_translator_settings [hidden],
+.aiut-popup [hidden] {
+    display: none !important;
+}
+
+.aiut-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 6px 0;
+}
+
+.aiut-button {
+    width: auto;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.aiut-button:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.aiut-popup {
+    text-align: left;
+    width: 100%;
+}
+
+.aiut-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--SmartThemeBorderColor);
+}
+
+.aiut-main {
+    flex: 1 1 12em;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+label.aiut-main {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.aiut-entry .aiut-translation {
+    flex: 1 1 14em;
+    min-width: 0;
+    margin: 0;
+}
